@@ -50,17 +50,20 @@ jobs:
     - name: Upload artifact
       uses: actions/upload-pages-artifact@v5
       with:
+        name: docfx-upload
         path: 'Documentation/_site'
         
     - name: Deploy to GitHub Pages
       id: deployment
-      uses: actions/deploy-pages@v4
+      uses: actions/deploy-pages@v5
+      with:
+        artifact_name: docfx-upload
 
     - name: Clean up untracked DocFX files
       run: git clean -fdx
 
     - name: Publish Release
-      uses: RageAgainstThePixel/upm-release@v2
+      uses: RageAgainstThePixel/upm-release@v3
       with:
           organization-id: ${{ secrets.UNITY_ORG_ID }}
           upm-service-account-key-id: ${{ secrets.UPM_SERVICE_ACCOUNT_KEY_ID }}
