@@ -29,6 +29,10 @@ using UnityEngine.XR.OpenXR.API;
 using UnityEngine.XR.OpenXR.Features.Meta;
 using Uralstech.Utils.Singleton;
 
+#if !META_XR_CORE_INSTALLED
+using Unity.XR.CoreUtils;
+#endif
+
 #nullable enable
 namespace Uralstech.UXR.QuestMeshing
 {
@@ -79,6 +83,15 @@ namespace Uralstech.UXR.QuestMeshing
     [AddComponentMenu("Uralstech/UXR/QuestMeshing/Depth Preprocessor")]
     public class DepthPreprocessor : DontCreateNewSingleton<DepthPreprocessor>
     {
+        private static string GetScenePermission()
+        {
+#if META_XR_CORE_INSTALLED
+            return OVRPermissionsRequester.ScenePermission;
+#else
+            return "com.oculus.permission.USE_SCENE";
+#endif
+        }
+        
         #region Shader Properties
 #pragma warning disable IDE1006 // Naming Styles
         private static readonly string Global_SoftOcclusionKeywordName = "SOFT_OCCLUSION";
@@ -150,9 +163,13 @@ namespace Uralstech.UXR.QuestMeshing
         [SerializeField, Tooltip("The compute shader used to preprocess the depth textures for meshing.")]
         private ComputeShader _shader; 
 
-
+#if META_XR_CORE_INSTALLED
         [Tooltip("If not set, is obtained using FindAnyObjectByType.")]
         [SerializeField] private OVRCameraRig _cameraRig;
+#else
+        [Tooltip("If not set, is obtained using FindAnyObjectByType.")]
+        [SerializeField] private XROrigin _cameraRig;
+#endif
 
         /// <summary>
         /// Invoked when this script processes its first depth frame after enabling. Has a one-frame delay.
@@ -179,6 +196,7 @@ namespace Uralstech.UXR.QuestMeshing
         private RenderTargetSetup? _softOcclusionPreprocessSetup;
         private GlobalKeyword _softOcclusionKeyword;
         private GlobalKeyword _hardOcclusionKeyword;
+        private Transform _trackingSpace;
 
         protected override void Awake()
         {
@@ -213,6 +231,7 @@ namespace Uralstech.UXR.QuestMeshing
                 return;
             }
 
+#if META_XR_CORE_INSTALLED
             if (_cameraRig == null)
             {
                 _cameraRig = FindAnyObjectByType<OVRCameraRig>();
@@ -222,6 +241,27 @@ namespace Uralstech.UXR.QuestMeshing
                     return;
                 }
             }
+            
+            _trackingSpace = _cameraRig.trackingSpace;
+#else
+            if (_cameraRig == null)
+            {
+                _cameraRig = FindAnyObjectByType<XROrigin>();
+                if (_cameraRig == null)
+                {
+                    Debug.LogError($"{nameof(DepthPreprocessor)}: Could not find camera rig.");
+                    return;
+                }
+            }
+
+            GameObject trackingSpaceSource = _cameraRig.CameraFloorOffsetObject != null
+                ? _cameraRig.CameraFloorOffsetObject : _cameraRig.Origin;
+            
+            if (trackingSpaceSource == null)
+                trackingSpaceSource = _cameraRig.gameObject;
+
+            _trackingSpace = trackingSpaceSource.transform;
+#endif
 
             _kernel = new ComputeShaderKernel(_shader, "PreprocessDepth");
 
@@ -236,7 +276,7 @@ namespace Uralstech.UXR.QuestMeshing
                 return;
 
             Application.onBeforeRender += OnBeforeRender;
-            if (!_permissionSetup && Permission.HasUserAuthorizedPermission(OVRPermissionsRequester.ScenePermission))
+            if (!_permissionSetup && Permission.HasUserAuthorizedPermission(GetScenePermission()))
             {
                 _permissionSetup = true;
                 _occlusionSubsystem.Start();
@@ -255,6 +295,7 @@ namespace Uralstech.UXR.QuestMeshing
             Application.onBeforeRender -= OnBeforeRender;
             if (_occlusionSubsystem.running)
                 _occlusionSubsystem.Stop();
+            _permissionSetup = false;
 
             ReleaseNativeTextures();
             ToggleShaderKeywords(false);
@@ -295,7 +336,7 @@ namespace Uralstech.UXR.QuestMeshing
         {
             if (!_permissionSetup)
             {
-                if (!Permission.HasUserAuthorizedPermission(OVRPermissionsRequester.ScenePermission))
+                if (!Permission.HasUserAuthorizedPermission(GetScenePermission()))
                     return;
 
                 _permissionSetup = true;
@@ -309,7 +350,7 @@ namespace Uralstech.UXR.QuestMeshing
                 return;
 
             if (!_occlusionSubsystem.TryGetFrame(Allocator.Temp, out XROcclusionFrame frame)
-                || !frame.TryGetReprojectionMatrices(_cameraRig.trackingSpace.worldToLocalMatrix, DepthReprojectionMatrices, DepthProjectionMatrices, DepthViewMatrices, out Vector4 zBufferParams))
+                || !frame.TryGetReprojectionMatrices(_trackingSpace.worldToLocalMatrix, DepthReprojectionMatrices, DepthProjectionMatrices, DepthViewMatrices, out Vector4 zBufferParams))
             {
                 if (_verboseLogging)
                     Debug.LogError($"{nameof(DepthPreprocessor)}: Failed to get depth frame and intrinsic data.");
@@ -551,6 +592,7 @@ namespace Uralstech.UXR.QuestMeshing
             {
                 Shader.DisableKeyword(_softOcclusionKeyword);
                 Shader.DisableKeyword(_hardOcclusionKeyword);
+                return;
             }
 
             if (EnableSoftOcclusion)
@@ -566,10 +608,10 @@ namespace Uralstech.UXR.QuestMeshing
 
         private void ReleaseNativeTextures()
         {
-            foreach ((uint _, RenderTexture? renderTexture) in _nativeDepthTextures.Values)
+            foreach ((uint renderTextureId, RenderTexture? renderTexture) in _nativeDepthTextures.Values)
             {
                 if (renderTexture != null)
-                    Destroy(renderTexture);
+                    UnityXRDisplay.DestroyTexture(renderTextureId);
             }
 
             _nativeDepthTextures.Clear();

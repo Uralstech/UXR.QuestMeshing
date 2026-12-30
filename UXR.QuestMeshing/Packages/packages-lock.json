@@ -1,40 +1,5 @@
 {
   "dependencies": {
-    "com.meta.xr.sdk.core": {
-      "version": "205.0.0",
-      "depth": 1,
-      "source": "registry",
-      "dependencies": {
-        "com.unity.xr.hands": "1.7.2",
-        "com.unity.modules.ui": "1.0.0",
-        "com.unity.modules.audio": "1.0.0",
-        "com.unity.modules.imgui": "1.0.0",
-        "com.unity.modules.imageconversion": "1.0.0",
-        "com.unity.modules.unitywebrequest": "1.0.0",
-        "com.unity.modules.unitywebrequestaudio": "1.0.0"
-      },
-      "url": "https://packages.unity.com"
-    },
-    "com.meta.xr.sdk.interaction": {
-      "version": "205.0.0",
-      "depth": 1,
-      "source": "registry",
-      "dependencies": {
-        "com.unity.ugui": "1.0.0",
-        "com.unity.textmeshpro": "3.0.6"
-      },
-      "url": "https://packages.unity.com"
-    },
-    "com.meta.xr.sdk.interaction.ovr": {
-      "version": "205.0.0",
-      "depth": 0,
-      "source": "registry",
-      "dependencies": {
-        "com.meta.xr.sdk.core": "205.0.0",
-        "com.meta.xr.sdk.interaction": "205.0.0"
-      },
-      "url": "https://packages.unity.com"
-    },
     "com.unity.ai.navigation": {
       "version": "2.0.17",
       "depth": 1,
@@ -44,57 +9,39 @@
       },
       "url": "https://packages.unity.com"
     },
-    "com.unity.burst": {
-      "version": "2.0.0",
-      "depth": 2,
-      "source": "builtin",
-      "dependencies": {}
-    },
     "com.unity.collections": {
-      "version": "6.7.0",
+      "version": "7.0.0",
       "depth": 1,
       "source": "builtin",
-      "dependencies": {
-        "com.unity.burst": "1.8.25",
-        "com.unity.nuget.mono-cecil": "1.11.6",
-        "com.unity.test-framework": "1.4.6",
-        "com.unity.test-framework.performance": "3.2.0"
-      }
+      "dependencies": {}
     },
     "com.unity.editorcoroutines": {
-      "version": "6.6.0",
-      "depth": 1,
-      "source": "builtin",
-      "dependencies": {}
-    },
-    "com.unity.ext.nunit": {
-      "version": "2.1.1",
+      "version": "7.0.0",
       "depth": 1,
       "source": "builtin",
       "dependencies": {}
     },
     "com.unity.ide.rider": {
-      "version": "3.0.40",
+      "version": "3.1.3",
       "depth": 0,
       "source": "registry",
-      "dependencies": {
-        "com.unity.ext.nunit": "1.0.6"
-      },
+      "dependencies": {},
       "url": "https://packages.unity.com"
     },
     "com.unity.ide.visualstudio": {
-      "version": "2.0.29",
+      "version": "2.0.31",
       "depth": 0,
       "source": "registry",
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
     "com.unity.inputsystem": {
-      "version": "6.7.0",
+      "version": "7.0.0",
       "depth": 1,
       "source": "builtin",
       "dependencies": {
-        "com.unity.modules.uielements": "1.0.0"
+        "com.unity.modules.uielements": "1.0.0",
+        "com.unity.modules.uielementscontrols": "1.0.0"
       }
     },
     "com.unity.mathematics": {
@@ -110,54 +57,20 @@
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
-    "com.unity.nuget.mono-cecil": {
-      "version": "1.11.6",
-      "depth": 2,
-      "source": "registry",
-      "dependencies": {},
-      "url": "https://packages.unity.com"
-    },
-    "com.unity.test-framework": {
-      "version": "1.9.0",
-      "depth": 2,
-      "source": "builtin",
-      "dependencies": {
-        "com.unity.ext.nunit": "2.1.0",
-        "com.unity.modules.jsonserialize": "1.0.0"
-      }
-    },
-    "com.unity.test-framework.performance": {
-      "version": "6.7.0",
-      "depth": 2,
-      "source": "builtin",
-      "dependencies": {
-        "com.unity.test-framework": "1.1.33",
-        "com.unity.modules.jsonserialize": "1.0.0"
-      }
-    },
-    "com.unity.textmeshpro": {
-      "version": "5.0.0",
-      "depth": 2,
-      "source": "builtin",
-      "dependencies": {
-        "com.unity.ugui": "2.0.0"
-      }
-    },
     "com.unity.ugui": {
-      "version": "2.7.0",
+      "version": "7.0.0",
       "depth": 1,
       "source": "builtin",
       "dependencies": {
-        "com.unity.modules.ui": "1.0.0",
-        "com.unity.modules.imgui": "1.0.0"
+        "com.unity.modules.ui": "1.0.0"
       }
     },
     "com.unity.xr.arfoundation": {
-      "version": "6.7.1",
+      "version": "7.0.0-pre.2",
       "depth": 0,
       "source": "registry",
       "dependencies": {
-        "com.unity.ugui": "2.0.0",
+        "com.unity.ugui": "7.0.0",
         "com.unity.modules.ui": "1.0.0",
         "com.unity.inputsystem": "1.6.3",
         "com.unity.mathematics": "1.2.6",
@@ -171,40 +84,36 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.xr.compositionlayers": {
-      "version": "2.6.1",
+      "version": "7.0.0-pre.2",
       "depth": 1,
       "source": "registry",
       "dependencies": {
         "com.unity.inputsystem": "1.6.3",
-        "com.unity.xr.core-utils": "2.2.2",
+        "com.unity.xr.core-utils": "2.5.0",
         "com.unity.xr.management": "4.0.1"
       },
       "url": "https://packages.unity.com"
     },
     "com.unity.xr.core-utils": {
-      "version": "6.0.0",
+      "version": "7.0.0",
       "depth": 1,
       "source": "builtin",
       "dependencies": {
-        "com.unity.modules.xr": "1.0.0"
+        "com.unity.xr.foundation": "7.0.0"
       }
     },
-    "com.unity.xr.hands": {
-      "version": "1.10.0",
+    "com.unity.xr.foundation": {
+      "version": "7.0.0",
       "depth": 2,
-      "source": "registry",
+      "source": "builtin",
       "dependencies": {
+        "com.unity.modules.subsystems": "1.0.0",
         "com.unity.modules.xr": "1.0.0",
-        "com.unity.collections": "2.2.0",
-        "com.unity.inputsystem": "1.3.0",
-        "com.unity.mathematics": "1.2.6",
-        "com.unity.xr.core-utils": "2.2.0",
-        "com.unity.xr.management": "4.0.1"
-      },
-      "url": "https://packages.unity.com"
+        "com.unity.xr.legacyinputhelpers": "2.1.11"
+      }
     },
     "com.unity.xr.legacyinputhelpers": {
-      "version": "6.0.0",
+      "version": "7.0.0",
       "depth": 1,
       "source": "builtin",
       "dependencies": {
@@ -212,31 +121,28 @@
       }
     },
     "com.unity.xr.management": {
-      "version": "6.0.0",
+      "version": "7.0.0",
       "depth": 1,
       "source": "builtin",
       "dependencies": {
-        "com.unity.modules.subsystems": "1.0.0",
-        "com.unity.modules.xr": "1.0.0",
-        "com.unity.xr.core-utils": "2.2.1",
-        "com.unity.xr.legacyinputhelpers": "2.1.11"
+        "com.unity.xr.foundation": "7.0.0"
       }
     },
     "com.unity.xr.meta-openxr": {
-      "version": "2.7.0",
+      "version": "7.0.0-pre.2",
       "depth": 0,
       "source": "registry",
       "dependencies": {
-        "com.unity.xr.openxr": "1.18.0",
+        "com.unity.xr.openxr": "7.0.0-pre.2",
         "com.unity.xr.core-utils": "2.6.0",
         "com.unity.xr.management": "4.7.0",
-        "com.unity.xr.arfoundation": "6.6.0",
-        "com.unity.xr.compositionlayers": "2.4.0"
+        "com.unity.xr.arfoundation": "7.0.0-pre.2",
+        "com.unity.xr.compositionlayers": "7.0.0-pre.2"
       },
       "url": "https://packages.unity.com"
     },
     "com.unity.xr.openxr": {
-      "version": "1.19.0",
+      "version": "7.0.0-pre.2",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -261,7 +167,6 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {
-        "com.meta.xr.sdk.core": "78.0.0",
         "com.unity.xr.meta-openxr": "2.3.0",
         "com.unity.xr.openxr": "1.16.0",
         "com.unity.xr.arfoundation": "6.3.0",
@@ -308,27 +213,15 @@
       "source": "builtin",
       "dependencies": {}
     },
-    "com.unity.modules.audio": {
-      "version": "1.0.0",
-      "depth": 2,
-      "source": "builtin",
-      "dependencies": {}
-    },
     "com.unity.modules.hierarchycore": {
       "version": "1.0.0",
       "depth": 3,
       "source": "builtin",
       "dependencies": {}
     },
-    "com.unity.modules.imageconversion": {
-      "version": "1.0.0",
-      "depth": 2,
-      "source": "builtin",
-      "dependencies": {}
-    },
     "com.unity.modules.imgui": {
       "version": "1.0.0",
-      "depth": 2,
+      "depth": 3,
       "source": "builtin",
       "dependencies": {}
     },
@@ -383,13 +276,26 @@
       "depth": 2,
       "source": "builtin",
       "dependencies": {
-        "com.unity.modules.ui": "1.0.0",
         "com.unity.modules.imgui": "1.0.0",
         "com.unity.modules.jsonserialize": "1.0.0",
         "com.unity.modules.hierarchycore": "1.0.0",
         "com.unity.modules.physics": "1.0.0",
         "com.unity.modules.animation": "1.0.0",
         "com.unity.modules.accessibility": "1.0.0"
+      }
+    },
+    "com.unity.modules.uielementscontrols": {
+      "version": "1.0.0",
+      "depth": 2,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.hierarchycore": "1.0.0",
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.animation": "1.0.0",
+        "com.unity.modules.accessibility": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0"
       }
     },
     "com.unity.modules.unityanalytics": {
@@ -406,15 +312,6 @@
       "depth": 1,
       "source": "builtin",
       "dependencies": {}
-    },
-    "com.unity.modules.unitywebrequestaudio": {
-      "version": "1.0.0",
-      "depth": 2,
-      "source": "builtin",
-      "dependencies": {
-        "com.unity.modules.unitywebrequest": "1.0.0",
-        "com.unity.modules.audio": "1.0.0"
-      }
     },
     "com.unity.modules.xr": {
       "version": "1.0.0",
