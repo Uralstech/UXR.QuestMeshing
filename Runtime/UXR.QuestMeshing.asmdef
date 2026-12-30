@@ -8,6 +8,7 @@
         "GUID:e40ba710768534012815d3193fa296cb",
         "GUID:4847341ff46394e83bb78fbd0652937e",
         "GUID:f64c9ebcd7899c3448a08dc9f9ddbe30",
+        "GUID:dc960734dc080426fa6612f1c5fe95f3",
         "GUID:e0cd26848372d4e5c891c569017e11f1",
         "GUID:2665a8d13d1b3f18800f46e256720795",
         "GUID:8c4dd21966739024fbd72155091d199e",
@@ -20,6 +21,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.meta.xr.sdk.core",
+            "expression": "78.0.0",
+            "define": "META_XR_CORE_INSTALLED"
+        }
+    ],
     "noEngineReferences": false
 }

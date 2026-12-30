@@ -26,6 +26,11 @@ using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 using Uralstech.Utils.Singleton;
 
+#if !META_XR_CORE_INSTALLED
+using Unity.XR.CoreUtils;
+using UnityEngine.XR;
+#endif
+
 #nullable enable
 namespace Uralstech.UXR.QuestMeshing
 {
@@ -147,8 +152,15 @@ namespace Uralstech.UXR.QuestMeshing
         [Min(0.0f), Tooltip("The target refresh frequency for the generated mesh (in Hz). Lower rates reduce CPU overhead for stable scenes.")]
         public float TargetMeshRefreshRateHertz = 1;
 
+#if META_XR_CORE_INSTALLED
         [SerializeField, Tooltip("The OVRCameraRig providing the eye poses and tracking space. If not assigned, auto-finds via FindAnyObjectByType.")]
         private OVRCameraRig _cameraRig = null!;
+#else
+        [SerializeField, Tooltip("The XROrigin providing the eye poses and tracking space. If not assigned, auto-finds via FindAnyObjectByType.")]
+        private XROrigin _cameraRig = null!;
+        
+        private XRInputSubsystem? _inputSubsystem;
+#endif
 
         [Space, Header("Mesh Consumers")]
         [SerializeField, Tooltip("The MeshFilter to assign the generated mesh to for rendering.")]
@@ -232,6 +244,7 @@ namespace Uralstech.UXR.QuestMeshing
                 return;
             }
 
+#if META_XR_CORE_INSTALLED
             if (_cameraRig == null)
             {
                 _cameraRig = FindAnyObjectByType<OVRCameraRig>();
@@ -241,22 +254,46 @@ namespace Uralstech.UXR.QuestMeshing
                     return;
                 }
             }
+            
+            _trackingSpace = _cameraRig.trackingSpace;
+#else
+            if (_cameraRig == null)
+            {
+                _cameraRig = FindAnyObjectByType<XROrigin>();
+                if (_cameraRig == null)
+                {
+                    Debug.LogError($"{nameof(DepthMesher)}: Could not find camera rig.");
+                    return;
+                }
+            }
+
+            GameObject trackingSpaceSource = _cameraRig.CameraFloorOffsetObject != null
+                ? _cameraRig.CameraFloorOffsetObject : _cameraRig.Origin;
+            
+            if (trackingSpaceSource == null)
+                trackingSpaceSource = _cameraRig.gameObject;
+
+            _trackingSpace = trackingSpaceSource.transform;
+#endif
 
             if (_bakeNavMesh && _navMeshSurface == null)
             {
                 Debug.LogWarning($"{nameof(DepthMesher)}: NavMesh baking is enabled but a NavMeshSurface has not been assigned. Baking has been disabled.");
                 _bakeNavMesh = false;
             }
-
-            _trackingSpace = _cameraRig.trackingSpace;
-
+            
             InitializeKernels();
             InitializeVolume();
             InitializeMeshData();
             InitializeCounters();
             InitializeFrustumUpdateDataBuffer();
-                    
+            
+#if META_XR_CORE_INSTALLED
             OVRManager.display.RecenteredPose += Clear;
+#else
+            StartCoroutine(AwaitInputSubsystem());
+#endif
+
             _awakeSuccessful = true;
         }
 
@@ -312,7 +349,12 @@ namespace Uralstech.UXR.QuestMeshing
             if (!_awakeSuccessful)
                 return;
 
+#if META_XR_CORE_INSTALLED
             OVRManager.display.RecenteredPose -= Clear;
+#else
+            if (_inputSubsystem != null)
+                _inputSubsystem.trackingOriginUpdated -= OpenXRClear;
+#endif
             
             if (_awaitingLoops?.IsCompleted is not false)
                 _awaitingLoops = AwaitLoops(CancellationToken.None);
@@ -351,6 +393,24 @@ namespace Uralstech.UXR.QuestMeshing
             _volumeClearKernel.Dispatch(_volumeSize);
             _viBufferClearKernel.Dispatch(_vertexIndexBuffer.count);
         }
+
+#if !META_XR_CORE_INSTALLED
+        private System.Collections.IEnumerator AwaitInputSubsystem()
+        {
+            while (Time.frameCount <= 3)
+                yield return null;
+            
+            if (!SubsystemUtils.TryGetSubsystem(out _inputSubsystem))
+            {
+                Debug.LogError($"{nameof(DepthMesher)}: Could not find input subsystem.");
+                yield break;
+            }
+            
+            _inputSubsystem.trackingOriginUpdated += OpenXRClear;
+        }
+        
+        private void OpenXRClear(XRInputSubsystem _) => Clear();
+#endif
 
         private async Task RunLoopAsync(Func<CancellationToken, Awaitable> loop, CancellationToken token)
         {
